@@ -10,10 +10,10 @@ describe('AppLayout', () => {
 
     expect(screen.getByText('Aparajita ERP')).toBeInTheDocument()
     expect(screen.getByText('Garments & Wholesale')).toBeInTheDocument()
-    expect(screen.getByText('Core Master Data')).toBeInTheDocument()
-    expect(screen.getByText('Manufacturing & Partners')).toBeInTheDocument()
-    expect(screen.getByText('Commerce & Orders')).toBeInTheDocument()
-    expect(screen.getByText('Finance & System')).toBeInTheDocument()
+    expect(screen.getByText('Products & Sales')).toBeInTheDocument()
+    expect(screen.getByText('Workforce & Production')).toBeInTheDocument()
+    expect(screen.getByText('Raw Materials & Sourcing')).toBeInTheDocument()
+    expect(screen.getByText('Finance & Administration')).toBeInTheDocument()
 
     // Breadcrumb
     expect(screen.getByRole('navigation', { name: /breadcrumbs/i })).toBeInTheDocument()

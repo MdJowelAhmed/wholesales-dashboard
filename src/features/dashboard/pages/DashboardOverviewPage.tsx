@@ -132,16 +132,16 @@ export function DashboardOverviewPage(): React.JSX.Element {
               icon={Store}
             />
             <SummaryCard
-              title="Supplier Payables"
-              value={formatBDT(metrics.supplierPayables ?? 0)}
-              subtitle="Liabilities to fabric mills"
-              icon={Truck}
-            />
-            <SummaryCard
               title="Wage Liabilities"
               value={formatBDT(metrics.employeeWageLiabilities ?? 0)}
               subtitle="Due to factory tailors"
               icon={Users}
+            />
+            <SummaryCard
+              title="Supplier Payables"
+              value={formatBDT(metrics.supplierPayables ?? 0)}
+              subtitle="Liabilities to fabric mills"
+              icon={Truck}
             />
           </div>
 

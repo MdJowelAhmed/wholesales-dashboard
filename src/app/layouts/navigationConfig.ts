@@ -29,44 +29,49 @@ export interface NavItem {
 
 export interface NavSection {
   title: string
+  subtitle?: string
   items: NavItem[]
 }
 
 export const navSections: NavSection[] = [
   {
-    title: 'Core Master Data',
+    title: 'Products & Sales',
+    subtitle: 'পণ্য ও বিক্রয়',
     items: [
       { name: 'Overview', href: '/', icon: LayoutDashboard },
       { name: 'Products', href: '/products', icon: Shirt },
       { name: 'Variants', href: '/variants', icon: Sliders },
-      { name: 'Raw Materials', href: '/raw-materials', icon: Layers },
-      { name: 'Suppliers', href: '/suppliers', icon: Truck },
-      { name: 'Workers & Staff', href: '/employees', icon: Users },
+      { name: 'Finished Inventory', href: '/inventory', icon: Package },
+      { name: 'Sales & Invoicing', href: '/sales', icon: ShoppingBag },
+      { name: 'Wholesale Deliveries', href: '/deliveries', icon: Truck },
       { name: 'Wholesale Shopkeepers', href: '/shopkeepers', icon: Store },
       { name: 'Retail Customers', href: '/customers', icon: UserCheck },
-    ],
-  },
-  {
-    title: 'Manufacturing & Partners',
-    items: [
-      { name: 'Production Orders', href: '/production', icon: Factory },
-      { name: 'Finished Inventory', href: '/inventory', icon: Package },
-      { name: 'Wholesale Deliveries', href: '/deliveries', icon: Truck },
-    ],
-  },
-  {
-    title: 'Commerce & Orders',
-    items: [
-      { name: 'Sales & Invoicing', href: '/sales', icon: ShoppingBag },
       { name: 'Returns & Credit', href: '/returns', icon: RotateCcw },
-      { name: 'Payments & Ledger', href: '/payments', icon: CreditCard },
+    ],
+  },
+  {
+    title: 'Workforce & Production',
+    subtitle: 'কারিগর ও উৎপাদন',
+    items: [
+      { name: 'Workers & Staff', href: '/employees', icon: Users },
+      { name: 'Production Orders', href: '/production', icon: Factory },
       { name: 'Worker Payroll', href: '/payroll', icon: Banknote },
+    ],
+  },
+  {
+    title: 'Raw Materials & Sourcing',
+    subtitle: 'কাঁচামাল ও সাপ্লাই',
+    items: [
+      { name: 'Raw Materials', href: '/raw-materials', icon: Layers },
+      { name: 'Suppliers', href: '/suppliers', icon: Truck },
       { name: 'Factory Expenses', href: '/expenses', icon: Receipt },
     ],
   },
   {
-    title: 'Finance & System',
+    title: 'Finance & Administration',
+    subtitle: 'হিসাব ও সেটিংস',
     items: [
+      { name: 'Payments & Ledger', href: '/payments', icon: CreditCard },
       { name: 'Executive Reports', href: '/reports', icon: BarChart3 },
       { name: 'SaaS Subscription', href: '/subscription', icon: Sparkles, badge: 'Active' },
       { name: 'System Settings', href: '/settings', icon: Settings },

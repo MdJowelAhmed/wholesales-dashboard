@@ -32,8 +32,13 @@ export function AppSidebar({ currentPath }: AppSidebarProps) {
           {navSections.map((section) => (
             <div key={section.title} className="space-y-1">
               {!sidebarCollapsed && (
-                <div className="px-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
-                  {section.title}
+                <div className="px-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                  <span>{section.title}</span>
+                  {section.subtitle && (
+                    <span className="text-[10px] text-muted-foreground/75 font-normal tracking-normal lowercase first-letter:uppercase">
+                      {section.subtitle}
+                    </span>
+                  )}
                 </div>
               )}
 
@@ -130,8 +135,13 @@ export function AppSidebar({ currentPath }: AppSidebarProps) {
             <div className="flex-1 overflow-y-auto py-4 space-y-4">
               {navSections.map((section) => (
                 <div key={section.title} className="space-y-1">
-                  <div className="px-3 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                    {section.title}
+                  <div className="px-3 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1 flex items-center justify-between">
+                    <span>{section.title}</span>
+                    {section.subtitle && (
+                      <span className="text-[10px] text-muted-foreground/75 font-normal tracking-normal lowercase first-letter:uppercase">
+                        {section.subtitle}
+                      </span>
+                    )}
                   </div>
                   {section.items.map((item) => {
                     const Icon = item.icon
