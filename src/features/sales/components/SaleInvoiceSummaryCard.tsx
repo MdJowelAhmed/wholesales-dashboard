@@ -1,4 +1,4 @@
-import { UseFormRegister } from 'react-hook-form'
+import { UseFormRegister, FieldErrors } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
 import { SaleFormData } from './saleInvoiceSchema'
@@ -8,6 +8,7 @@ interface SaleInvoiceSummaryCardProps {
   total: number
   dueAmount: number
   register: UseFormRegister<SaleFormData>
+  errors?: FieldErrors<SaleFormData>
 }
 
 export function SaleInvoiceSummaryCard({
@@ -15,6 +16,7 @@ export function SaleInvoiceSummaryCard({
   total,
   dueAmount,
   register,
+  errors,
 }: SaleInvoiceSummaryCardProps) {
   return (
     <>
@@ -36,6 +38,9 @@ export function SaleInvoiceSummaryCard({
             />
           </div>
         </div>
+        {errors?.orderDiscount && (
+          <p className="text-[10px] text-destructive text-right">{errors.orderDiscount.message}</p>
+        )}
         <div className="flex justify-between font-bold text-sm border-t border-border pt-2">
           <span className="text-foreground">Grand Total:</span>
           <span className="font-mono text-primary">{formatBDT(total)}</span>
@@ -53,6 +58,9 @@ export function SaleInvoiceSummaryCard({
             placeholder="0"
             {...register('paidAmount', { valueAsNumber: true })}
           />
+          {errors?.paidAmount && (
+            <p className="text-[10px] text-destructive">{errors.paidAmount.message}</p>
+          )}
         </div>
 
         <div className="space-y-1">
@@ -82,4 +90,3 @@ export function SaleInvoiceSummaryCard({
     </>
   )
 }
-

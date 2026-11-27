@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useForm, useFieldArray, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ShoppingBag } from 'lucide-react'
@@ -10,7 +10,6 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { salesRepository } from '@/mocks/repositories/salesRepository'
 import { Product } from '@/types/products'
 import { Customer } from '@/types/sales'
@@ -20,11 +19,17 @@ import {
   calculateInvoiceTotal,
 } from '@/lib/calculations/financialCalculations'
 import { toast } from 'sonner'
-import { getTodayDateString } from '@/lib/utils'
-import { saleSchema, type SaleFormData, formatSaleInvoiceItems } from './saleInvoiceSchema'
+import {
+  saleSchema,
+  type SaleFormData,
+  getDefaultSaleFormData,
+  formatSaleInvoiceItems,
+  getSaleFormFirstErrorMessage,
+} from './saleInvoiceSchema'
 import { SaleInvoiceItemsFieldArray } from './SaleInvoiceItemsFieldArray'
 import { SaleInvoiceSummaryCard } from './SaleInvoiceSummaryCard'
 import { CustomerChannelSelector } from './CustomerChannelSelector'
+import { SaleCustomerDetailsFields } from './SaleCustomerDetailsFields'
 
 interface CreateSaleInvoiceDialogProps {
   products: Product[]
@@ -45,33 +50,9 @@ export function CreateSaleInvoiceDialog({
 }: CreateSaleInvoiceDialogProps): React.JSX.Element {
   const [loading, setLoading] = useState(false)
 
-  const defaultProduct = products[0]
-  const defaultVariant = defaultProduct?.variants[0]
-  const defaultCustomer = customers[0]
-
   const defaultValues = React.useMemo<SaleFormData>(
-    () => ({
-      date: getTodayDateString(),
-      customerType: 'retail_customer',
-      partyId: defaultCustomer?.id || '',
-      customerName: defaultCustomer?.name || 'Walk-in Customer',
-      customerPhone: defaultCustomer?.phone || '+880 1711-000000',
-      saleType: 'own_shop',
-      items: [
-        {
-          productId: defaultProduct?.id || '',
-          variantId: defaultVariant?.id || '',
-          quantityPieces: 50,
-          pricePerPiece: defaultVariant?.pricePerPiece || 280,
-          discount: 0,
-        },
-      ],
-      orderDiscount: 0,
-      paidAmount: 5000,
-      paymentMethod: 'cash',
-      notes: 'Counter sales voucher',
-    }),
-    [defaultCustomer, defaultProduct, defaultVariant]
+    () => getDefaultSaleFormData(products[0], customers[0]),
+    [customers, products]
   )
 
   const {
@@ -80,11 +61,23 @@ export function CreateSaleInvoiceDialog({
     handleSubmit,
     setValue,
     reset,
+    getValues,
     formState: { errors },
   } = useForm<SaleFormData>({
     resolver: zodResolver(saleSchema),
     defaultValues,
   })
+
+  // Whenever dialog opens, ensure items are initialized with valid available products
+  useEffect(() => {
+    if (open && products.length > 0) {
+      const currentItems = getValues('items') || []
+      const hasValidVariant = currentItems.length > 0 && Boolean(currentItems[0]?.variantId)
+      if (!hasValidVariant) {
+        reset(getDefaultSaleFormData(products[0], customers[0]))
+      }
+    }
+  }, [open, products, customers, getValues, reset])
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -92,6 +85,7 @@ export function CreateSaleInvoiceDialog({
   })
 
   const customerType = useWatch({ control, name: 'customerType' })
+  const partyId = useWatch({ control, name: 'partyId' })
   const watchItems = useWatch({ control, name: 'items' }) || []
   const orderDiscount = useWatch({ control, name: 'orderDiscount' }) || 0
   const paidAmount = useWatch({ control, name: 'paidAmount' }) || 0
@@ -136,16 +130,27 @@ export function CreateSaleInvoiceDialog({
 
   // Pure Financial calculations
   const calculationItems = watchItems.map((c) => ({
-    quantityPieces: c?.quantityPieces || 0,
-    pricePerPiece: c?.pricePerPiece || 0,
-    discount: c?.discount || 0,
+    quantityPieces: Number(c?.quantityPieces) || 0,
+    pricePerPiece: Number(c?.pricePerPiece) || 0,
+    discount: Number(c?.discount) || 0,
   }))
-  const { subtotal, total } = calculateInvoiceTotal(calculationItems, orderDiscount)
-  const dueAmount = Math.max(0, total - (paidAmount || 0))
+  const { subtotal, total } = calculateInvoiceTotal(calculationItems, Number(orderDiscount) || 0)
+  const dueAmount = Math.max(0, total - (Number(paidAmount) || 0))
+
+  const onInvalid = (formErrors: typeof errors) => {
+    const message = getSaleFormFirstErrorMessage(formErrors)
+    toast.error('Cannot Issue Invoice', { description: message })
+  }
 
   const onSubmit = async (data: SaleFormData) => {
     setLoading(true)
     try {
+      if (!data.items || data.items.length === 0) {
+        toast.error('Validation Error', { description: 'Please add at least one garment item.' })
+        setLoading(false)
+        return
+      }
+
       const formattedItems = formatSaleInvoiceItems(data.items, products)
 
       const inv = await salesRepository.createSale({
@@ -165,11 +170,12 @@ export function CreateSaleInvoiceDialog({
       toast.success('Sales invoice issued', {
         description: `Invoice ${inv.invoiceNumber} recorded for ${formatBDT(inv.totalAmount)}.`,
       })
-      reset()
+      reset(getDefaultSaleFormData(products[0], customers[0]))
       onOpenChange(false)
       onSuccess()
-    } catch {
-      toast.error('Failed to issue sales invoice')
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Failed to issue sales invoice'
+      toast.error('Failed to issue sales invoice', { description: errMsg })
     } finally {
       setLoading(false)
     }
@@ -185,35 +191,18 @@ export function CreateSaleInvoiceDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4 py-2">
           {/* Customer & Type Selector */}
           <CustomerChannelSelector
             customerType={customerType}
+            partyId={partyId}
             customers={customers}
             shopkeepers={shopkeepers}
             onCustomerTypeChange={handleCustomerTypeChange}
             onPartySelect={handlePartySelect}
           />
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-foreground">Customer / Shop Name *</label>
-              <Input placeholder="Client name" {...register('customerName')} />
-              {errors.customerName && (
-                <p className="text-[11px] text-destructive">{errors.customerName.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-foreground">Phone Number</label>
-              <Input placeholder="+880 1..." {...register('customerPhone')} />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-foreground">Invoice Date *</label>
-              <Input type="date" {...register('date')} />
-            </div>
-          </div>
+          <SaleCustomerDetailsFields register={register} errors={errors} />
 
           {/* Line Items strictly per piece */}
           <SaleInvoiceItemsFieldArray
@@ -223,7 +212,9 @@ export function CreateSaleInvoiceDialog({
             append={append}
             remove={remove}
             register={register}
-            defaultProduct={defaultProduct}
+            setValue={setValue}
+            errors={errors}
+            defaultProduct={products[0]}
           />
 
           {/* Pricing & Payments Summary */}
@@ -232,6 +223,7 @@ export function CreateSaleInvoiceDialog({
             total={total}
             dueAmount={dueAmount}
             register={register}
+            errors={errors}
           />
 
           <DialogFooter className="pt-2">

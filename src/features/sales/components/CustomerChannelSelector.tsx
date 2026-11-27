@@ -4,6 +4,7 @@ import { Shopkeeper } from '@/types/shopkeepers'
 
 interface CustomerChannelSelectorProps {
   customerType: 'retail_customer' | 'wholesale_shopkeeper'
+  partyId?: string
   customers: Customer[]
   shopkeepers: Shopkeeper[]
   onCustomerTypeChange: (e: React.ChangeEvent<HTMLSelectElement>) => void
@@ -12,6 +13,7 @@ interface CustomerChannelSelectorProps {
 
 export function CustomerChannelSelector({
   customerType,
+  partyId,
   customers,
   shopkeepers,
   onCustomerTypeChange,
@@ -34,6 +36,7 @@ export function CustomerChannelSelector({
       <div className="space-y-1">
         <label className="text-xs font-semibold text-foreground">Select Registered Account</label>
         <select
+          value={partyId || ''}
           onChange={onPartySelect}
           className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         >
@@ -53,4 +56,3 @@ export function CustomerChannelSelector({
     </div>
   )
 }
-
