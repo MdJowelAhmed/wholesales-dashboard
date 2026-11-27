@@ -4,11 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { RotateCcw } from 'lucide-react'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,16 +12,11 @@ import { shopkeepersRepository } from '@/mocks/repositories/shopkeepersRepositor
 import { ShopkeeperDelivery } from '@/types/shopkeepers'
 import { toast } from 'sonner'
 import { formatBDT, calculateReturnCredit } from '@/lib/calculations/financialCalculations'
-
-const returnSchema = z.object({
-  deliveryId: z.string().min(1, 'Select a delivery'),
-  variantId: z.string().min(1, 'Select an item to return'),
-  returnQuantityPieces: z.number().int().positive('Return pieces must be at least 1'),
-  condition: z.enum(['sellable', 'damaged']),
-  reason: z.string().min(3, 'Return reason is required'),
-})
-
-type ReturnFormData = z.infer<typeof returnSchema>
+import { handleFormValidationError } from '@/lib/utils'
+import {
+  shopkeeperReturnSchema,
+  type ShopkeeperReturnFormData,
+} from './returnDialogSchema'
 
 interface RecordShopkeeperReturnDialogProps {
   shopkeeperId: string
@@ -56,8 +47,8 @@ export function RecordShopkeeperReturnDialog({
     setValue,
     reset,
     formState: { errors },
-  } = useForm<ReturnFormData>({
-    resolver: zodResolver(returnSchema),
+  } = useForm<ShopkeeperReturnFormData>({
+    resolver: zodResolver(shopkeeperReturnSchema),
     defaultValues: {
       deliveryId: defaultDelivery?.id || '',
       variantId: defaultItem?.variantId || '',
@@ -86,7 +77,7 @@ export function RecordShopkeeperReturnDialog({
     }
   }
 
-  const onSubmit = async (data: ReturnFormData) => {
+  const onSubmit = async (data: ShopkeeperReturnFormData) => {
     if (!selectedDelivery || !selectedItem) {
       toast.error('Select a valid delivery item')
       return
@@ -124,6 +115,10 @@ export function RecordShopkeeperReturnDialog({
     }
   }
 
+  const onInvalid = (formErrors: typeof errors) => {
+    handleFormValidationError(formErrors, 'Cannot Process Return')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
@@ -134,7 +129,7 @@ export function RecordShopkeeperReturnDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-3 py-2">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground">
               Original Delivery Reference *

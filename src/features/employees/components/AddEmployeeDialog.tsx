@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { employeesRepository } from '@/mocks/repositories/employeesRepository'
 import { WageRateType } from '@/lib/calculations/financialCalculations'
 import { toast } from 'sonner'
-import { getTodayDateString } from '@/lib/utils/date'
+import { getTodayDateString, handleFormValidationError } from '@/lib/utils'
 
 const employeeSchema = z.object({
   name: z.string().min(3, 'Employee name is required'),
@@ -24,9 +24,9 @@ const employeeSchema = z.object({
   address: z.string().min(3, 'Address is required'),
   designation: z.string().min(2, 'Designation is required'),
   compensationMethod: z.enum(['piece', 'dozen', 'monthly_fixed', 'monthly_plus_incentive']),
-  ratePerPiece: z.number().min(0).optional(),
-  ratePerDozen: z.number().min(0).optional(),
-  monthlySalary: z.number().min(0).optional(),
+  ratePerPiece: z.coerce.number().min(0).optional().default(0),
+  ratePerDozen: z.coerce.number().min(0).optional().default(0),
+  monthlySalary: z.coerce.number().min(0).optional().default(0),
 })
 
 type EmployeeFormData = z.infer<typeof employeeSchema>
@@ -102,6 +102,10 @@ export function AddEmployeeDialog({
     }
   }
 
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Register Worker')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
@@ -112,7 +116,7 @@ export function AddEmployeeDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-3 py-2">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-foreground">Worker Name *</label>

@@ -17,7 +17,7 @@ import { Employee } from '@/types/employees'
 import { ProductionOrder } from '@/types/production'
 import { formatBDT, calculateEmployeeWage } from '@/lib/calculations/financialCalculations'
 import { toast } from 'sonner'
-import { getTodayDateString } from '@/lib/utils/date'
+import { getTodayDateString, handleFormValidationError } from '@/lib/utils'
 import { entrySchema, type EntryFormData } from './productionOutputSchema'
 import { ProductionWageCalculationCard } from './ProductionWageCalculationCard'
 import { ProductionAssignmentSelectors } from './ProductionAssignmentSelectors'
@@ -53,6 +53,7 @@ export function LogProductionOutputDialog({
     control,
     setValue,
     reset,
+    getValues,
   } = useForm<EntryFormData>({
     resolver: zodResolver(entrySchema),
     defaultValues: {
@@ -76,6 +77,25 @@ export function LogProductionOutputDialog({
   const inputQuantity = useWatch({ control, name: 'inputQuantity' }) || 0
   const applicableWageRate = useWatch({ control, name: 'applicableWageRate' }) || 0
   const goodPieces = useWatch({ control, name: 'goodQuantityPieces' }) || 0
+
+  React.useEffect(() => {
+    if (open) {
+      if (orders.length > 0 && !getValues('orderCode')) {
+        setValue('orderCode', orders[0].orderCode)
+      }
+      if (products.length > 0 && !getValues('productId')) {
+        setValue('productId', products[0].id)
+        if (products[0].variants?.length > 0) {
+          setValue('variantId', products[0].variants[0].id)
+        }
+      }
+      if (employees.length > 0 && !getValues('employeeId')) {
+        setValue('employeeId', employees[0].id)
+        const rate = inputUnit === 'dozen' ? employees[0].ratePerDozen : employees[0].ratePerPiece
+        if (rate) setValue('applicableWageRate', rate)
+      }
+    }
+  }, [open, orders, products, employees, setValue, getValues, inputUnit])
 
   const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const prodId = e.target.value
@@ -144,11 +164,15 @@ export function LogProductionOutputDialog({
       reset()
       onOpenChange(false)
       onSuccess()
-    } catch {
-      toast.error('Failed to log production output')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to log production output')
     } finally {
       setLoading(false)
     }
+  }
+
+  const onInvalid = (formErrors: any) => {
+    handleFormValidationError(formErrors, 'Cannot Log Production Output')
   }
 
   return (
@@ -161,7 +185,7 @@ export function LogProductionOutputDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-3 py-2">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-foreground">Date *</label>

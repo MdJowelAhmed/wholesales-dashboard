@@ -15,11 +15,11 @@ import { Input } from '@/components/ui/input'
 import { productionRepository } from '@/mocks/repositories/productionRepository'
 import { Product } from '@/types/products'
 import { toast } from 'sonner'
-import { getTodayDateString, getFutureDateString } from '@/lib/utils/date'
+import { getTodayDateString, getFutureDateString, handleFormValidationError } from '@/lib/utils'
 
 const orderSchema = z.object({
   productId: z.string().min(1, 'Select a finished garment model'),
-  targetQuantityPieces: z.number().int().positive('Target must be at least 1 piece'),
+  targetQuantityPieces: z.coerce.number().int().positive('Target must be at least 1 piece'),
   startDate: z.string().min(1, 'Start date is required'),
   dueDate: z.string().min(1, 'Due date is required'),
 })
@@ -53,7 +53,9 @@ export function CreateProductionOrderDialog({
   const {
     register,
     handleSubmit,
+    setValue,
     reset,
+    getValues,
     formState: { errors },
   } = useForm<OrderFormData>({
     resolver: zodResolver(orderSchema),
@@ -64,6 +66,15 @@ export function CreateProductionOrderDialog({
       dueDate: initialDates.dueDate,
     },
   })
+
+  React.useEffect(() => {
+    if (open && products.length > 0) {
+      const current = getValues('productId')
+      if (!current) {
+        setValue('productId', products[0].id)
+      }
+    }
+  }, [open, products, setValue, getValues])
 
   const onSubmit = async (data: OrderFormData) => {
     setLoading(true)
@@ -85,11 +96,15 @@ export function CreateProductionOrderDialog({
       reset()
       onOpenChange(false)
       onSuccess()
-    } catch {
-      toast.error('Failed to create production order')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create production order')
     } finally {
       setLoading(false)
     }
+  }
+
+  const onInvalid = (formErrors: typeof errors) => {
+    handleFormValidationError(formErrors, 'Cannot Create Production Order')
   }
 
   return (
@@ -102,7 +117,7 @@ export function CreateProductionOrderDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-3 py-2">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground">
               Garment Model / Product *

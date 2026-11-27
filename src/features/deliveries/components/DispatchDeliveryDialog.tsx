@@ -3,11 +3,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Truck } from 'lucide-react'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,7 +13,7 @@ import { Product, ProductVariant } from '@/types/products'
 import { Shopkeeper } from '@/types/shopkeepers'
 import { toast } from 'sonner'
 import { calculateLineTotal } from '@/lib/calculations/financialCalculations'
-import { getTodayDateString } from '@/lib/utils/date'
+import { getTodayDateString, handleFormValidationError } from '@/lib/utils'
 import { DeliveryItemValuationCard } from './DeliveryItemValuationCard'
 import { DeliveryProductItemFields } from './DeliveryProductItemFields'
 import { dispatchSchema, type DispatchFormData } from './deliverySchema'
@@ -145,6 +141,10 @@ export function DispatchDeliveryDialog({
     }
   }
 
+  const onInvalid = (formErrors: typeof errors) => {
+    handleFormValidationError(formErrors, 'Cannot Dispatch Delivery')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg bg-card text-card-foreground border-border">
@@ -155,7 +155,7 @@ export function DispatchDeliveryDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4 py-2">
           {/* Shopkeeper selection */}
           <div className="space-y-1">
             <label className="text-xs font-medium text-foreground">Wholesale Shopkeeper *</label>

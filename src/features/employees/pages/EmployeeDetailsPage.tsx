@@ -1,14 +1,7 @@
 import React, { useState, useTransition } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
-  ArrowLeft,
-  DollarSign,
-  Banknote,
-  Phone,
-  MapPin,
-  Calendar,
-  Award,
-  TrendingUp,
+  ArrowLeft, DollarSign, Banknote, Phone, MapPin, Calendar, Award, TrendingUp
 } from 'lucide-react'
 import { PageHeader } from '@/components/shared/PageHeader/PageHeader'
 import { SummaryCard } from '@/components/shared/SummaryCard/SummaryCard'

@@ -6,8 +6,8 @@ export const logWorkSchema = z.object({
   productName: z.string().min(1, 'Garment/Product name is required'),
   size: z.string().min(1, 'Size is required'),
   unit: z.enum(['piece', 'dozen']),
-  quantity: z.number().int().positive('Quantity must be greater than 0'),
-  ratePerUnit: z.number().positive('Wage rate must be greater than 0'),
+  quantity: z.coerce.number().int().positive('Quantity must be greater than 0'),
+  ratePerUnit: z.coerce.number().positive('Wage rate must be greater than 0'),
   notes: z.string().optional(),
 })
 

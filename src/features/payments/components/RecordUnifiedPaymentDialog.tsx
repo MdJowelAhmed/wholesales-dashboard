@@ -3,11 +3,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CreditCard } from 'lucide-react'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { financeRepository } from '@/mocks/repositories/financeRepository'
@@ -15,16 +11,17 @@ import { shopkeepersRepository } from '@/mocks/repositories/shopkeepersRepositor
 import { salesRepository } from '@/mocks/repositories/salesRepository'
 import { suppliersRepository } from '@/mocks/repositories/suppliersRepository'
 import { employeesRepository } from '@/mocks/repositories/employeesRepository'
-import { Shopkeeper } from '@/types/shopkeepers'
-import { Customer } from '@/types/sales'
-import { Supplier } from '@/types/suppliers'
-import { Employee } from '@/types/employees'
+import type { Shopkeeper } from '@/types/shopkeepers'
+import type { Customer } from '@/types/sales'
+import type { Supplier } from '@/types/suppliers'
+import type { Employee } from '@/types/employees'
 import { toast } from 'sonner'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
-import { getTodayDateString } from '@/lib/utils'
+import { getTodayDateString, handleFormValidationError } from '@/lib/utils'
 import { paymentSchema, type PaymentFormData } from './unifiedPaymentSchema'
 import { PaymentPartySelectors } from './PaymentPartySelectors'
 import { PaymentAmountFields } from './PaymentAmountFields'
+import { getSelectedPartyDetails, resolvePartyName } from './paymentPartyUtils'
 
 export type PaymentPartyType = PaymentFormData['partyType']
 
@@ -32,15 +29,12 @@ export interface RecordUnifiedPaymentDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSuccess: () => void
-  /** Pre-select party (used by entity detail/list pages) */
   presetPartyType?: PaymentPartyType
   presetPartyId?: string
-  /** Hide party type/party pickers when recording from a known entity */
   lockParty?: boolean
   dialogTitle?: string
   defaultAmount?: number
   defaultNotes?: string
-  /** Display name when party dropdown is locked */
   lockedPartyLabel?: string
 }
 
@@ -103,12 +97,6 @@ export function RecordUnifiedPaymentDialog({
         setSuppliers(supList)
         setEmployees(empList)
 
-        if (lockParty && presetPartyId) {
-          setValue('partyType', resolvedPartyType)
-          setValue('partyId', presetPartyId)
-          return
-        }
-
         if (presetPartyId) {
           setValue('partyType', resolvedPartyType)
           setValue('partyId', presetPartyId)
@@ -126,7 +114,7 @@ export function RecordUnifiedPaymentDialog({
       reset(defaultValues)
       loadParties()
     }
-  }, [open, setValue, reset, defaultValues, lockParty, presetPartyId, resolvedPartyType])
+  }, [open, setValue, reset, defaultValues, presetPartyId, resolvedPartyType])
 
   const selectedPartyType = useWatch({ control, name: 'partyType' })
   const selectedPartyId = useWatch({ control, name: 'partyId' })
@@ -135,76 +123,37 @@ export function RecordUnifiedPaymentDialog({
     if (lockParty) return
     const pType = e.target.value as PaymentPartyType
     setValue('partyType', pType)
-    if (pType === 'shopkeeper' && shopkeepers.length > 0) {
-      setValue('partyId', shopkeepers[0].id)
-    } else if (pType === 'customer' && customers.length > 0) {
-      setValue('partyId', customers[0].id)
-    } else if (pType === 'supplier' && suppliers.length > 0) {
-      setValue('partyId', suppliers[0].id)
-    } else if (pType === 'employee' && employees.length > 0) {
-      setValue('partyId', employees[0].id)
-    }
+    if (pType === 'shopkeeper' && shopkeepers.length > 0) setValue('partyId', shopkeepers[0].id)
+    else if (pType === 'customer' && customers.length > 0) setValue('partyId', customers[0].id)
+    else if (pType === 'supplier' && suppliers.length > 0) setValue('partyId', suppliers[0].id)
+    else if (pType === 'employee' && employees.length > 0) setValue('partyId', employees[0].id)
   }
 
-  const getSelectedPartyDetails = () => {
-    if (lockParty && lockedPartyLabel) {
-      const balance =
-        resolvedPartyType === 'shopkeeper'
-          ? shopkeepers.find((s) => s.id === presetPartyId)?.outstandingBalance ?? 0
-          : resolvedPartyType === 'customer'
-            ? customers.find((c) => c.id === presetPartyId)?.outstandingBalance ?? 0
-            : resolvedPartyType === 'supplier'
-              ? suppliers.find((s) => s.id === presetPartyId)?.outstandingPayable ?? 0
-              : employees.find((e) => e.id === presetPartyId)?.currentPayableBalance ?? 0
-
-      const label =
-        resolvedPartyType === 'shopkeeper'
-          ? 'Outstanding Balance'
-          : resolvedPartyType === 'customer'
-            ? 'Customer Due'
-            : resolvedPartyType === 'supplier'
-              ? 'Payable Due'
-              : 'Wage Liability'
-
-      return { name: lockedPartyLabel, balance, label }
-    }
-
-    if (selectedPartyType === 'shopkeeper') {
-      const sk = shopkeepers.find((s) => s.id === selectedPartyId)
-      return sk ? { name: sk.shopName, balance: sk.outstandingBalance, label: 'Outstanding Balance' } : null
-    }
-    if (selectedPartyType === 'customer') {
-      const c = customers.find((cust) => cust.id === selectedPartyId)
-      return c ? { name: c.name, balance: c.outstandingBalance, label: 'Customer Due' } : null
-    }
-    if (selectedPartyType === 'supplier') {
-      const s = suppliers.find((sup) => sup.id === selectedPartyId)
-      return s ? { name: s.name, balance: s.outstandingPayable, label: 'Payable Due' } : null
-    }
-    if (selectedPartyType === 'employee') {
-      const e = employees.find((emp) => emp.id === selectedPartyId)
-      return e ? { name: e.name, balance: e.currentPayableBalance, label: 'Wage Liability' } : null
-    }
-    return null
-  }
-
-  const partyInfo = getSelectedPartyDetails()
+  const partyInfo = getSelectedPartyDetails({
+    lockParty,
+    lockedPartyLabel,
+    resolvedPartyType,
+    presetPartyId,
+    selectedPartyType,
+    selectedPartyId,
+    shopkeepers,
+    customers,
+    suppliers,
+    employees,
+  })
 
   const onSubmit = async (data: PaymentFormData) => {
     try {
       setLoading(true)
-      let partyName = lockedPartyLabel || ''
-      if (!partyName) {
-        if (data.partyType === 'shopkeeper') {
-          partyName = shopkeepers.find((s) => s.id === data.partyId)?.shopName || 'Shopkeeper'
-        } else if (data.partyType === 'customer') {
-          partyName = customers.find((c) => c.id === data.partyId)?.name || 'Customer'
-        } else if (data.partyType === 'supplier') {
-          partyName = suppliers.find((s) => s.id === data.partyId)?.name || 'Supplier'
-        } else if (data.partyType === 'employee') {
-          partyName = employees.find((e) => e.id === data.partyId)?.name || 'Employee'
-        }
-      }
+      const partyName = resolvePartyName({
+        partyType: data.partyType,
+        partyId: data.partyId,
+        lockedPartyLabel,
+        shopkeepers,
+        customers,
+        suppliers,
+        employees,
+      })
 
       await financeRepository.recordPayment({
         date: data.date,
@@ -224,11 +173,14 @@ export function RecordUnifiedPaymentDialog({
       onOpenChange(false)
       onSuccess()
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to record payment'
-      toast.error(msg)
+      toast.error(err instanceof Error ? err.message : 'Failed to record payment')
     } finally {
       setLoading(false)
     }
+  }
+
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Record Payment')
   }
 
   const isDisbursement = selectedPartyType === 'supplier' || selectedPartyType === 'employee'
@@ -244,7 +196,7 @@ export function RecordUnifiedPaymentDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4 py-2">
           <PaymentPartySelectors
             selectedPartyType={selectedPartyType}
             partyInfo={partyInfo}

@@ -15,11 +15,11 @@ import { Input } from '@/components/ui/input'
 import { employeesRepository } from '@/mocks/repositories/employeesRepository'
 import { toast } from 'sonner'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
-import { getTodayDateString } from '@/lib/utils/date'
+import { getTodayDateString, handleFormValidationError } from '@/lib/utils'
 
 const advanceSchema = z.object({
   date: z.string().min(1, 'Date is required'),
-  amount: z.number().positive('Advance amount must be greater than 0'),
+  amount: z.coerce.number().positive('Advance amount must be greater than 0'),
   notes: z.string().optional(),
 })
 
@@ -79,6 +79,10 @@ export function RecordAdvanceDialog({
     }
   }
 
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Issue Advance')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[400px]">
@@ -89,7 +93,7 @@ export function RecordAdvanceDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-3 py-2">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground">Date *</label>
             <Input type="date" {...register('date')} />

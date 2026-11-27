@@ -18,7 +18,7 @@ import { Product } from '@/types/products'
 import { Employee } from '@/types/employees'
 import { toast } from 'sonner'
 import { formatBDT, calculateEmployeeWage } from '@/lib/calculations/financialCalculations'
-import { getTodayDateString } from '@/lib/utils/date'
+import { getTodayDateString, handleFormValidationError } from '@/lib/utils'
 import { WorkerWorkCalculationCard } from './WorkerWorkCalculationCard'
 import { WorkerWorkFormFields } from './WorkerWorkFormFields'
 import { logWorkSchema, LogWorkFormData } from './workerWorkSchema'
@@ -162,6 +162,10 @@ export function LogWorkerWorkDialog({
     }
   }
 
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Save Work Record')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
@@ -172,7 +176,7 @@ export function LogWorkerWorkDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4 py-2">
           <WorkerWorkFormFields
             register={register}
             errors={errors}

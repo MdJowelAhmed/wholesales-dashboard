@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { productsRepository } from '@/mocks/repositories/productsRepository'
 import { toast } from 'sonner'
+import { handleFormValidationError } from '@/lib/utils'
 import {
   productFormSchema,
   ProductFormData,
@@ -117,6 +118,10 @@ export function AddProductDialog({
     }
   }
 
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Add Product')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
@@ -127,7 +132,7 @@ export function AddProductDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-1">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4 py-1">
           {/* Top Row: Name, Code, Category, Fabric */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">

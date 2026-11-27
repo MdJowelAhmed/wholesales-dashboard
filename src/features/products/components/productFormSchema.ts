@@ -3,9 +3,9 @@ import { z } from 'zod'
 export const variantItemSchema = z.object({
   size: z.string().min(1, 'Size or size range is required (e.g. 16-20, 22-26)'),
   color: z.string().optional(),
-  pricePerPiece: z.number().positive('Price per piece must be greater than 0'),
-  costPerPiece: z.number().min(0, 'Cost cannot be negative').optional(),
-  stockPieces: z.number().int().min(0, 'Stock cannot be negative'),
+  pricePerPiece: z.coerce.number().positive('Price per piece must be greater than 0'),
+  costPerPiece: z.coerce.number().min(0, 'Cost cannot be negative').optional(),
+  stockPieces: z.coerce.number().int().min(0, 'Stock cannot be negative'),
 })
 
 export const productFormSchema = z.object({

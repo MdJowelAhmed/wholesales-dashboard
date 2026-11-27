@@ -1,26 +1,19 @@
 import { useState, useMemo } from 'react'
 import {
-  BarChart3,
-  Printer,
-  TrendingUp,
-  DollarSign,
-  Package,
-  Layers,
+  BarChart3, Printer, TrendingUp, DollarSign, Package, Layers
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { salesRepository } from '@/mocks/repositories/salesRepository'
 import { inventoryRepository } from '@/mocks/repositories/inventoryRepository'
 import { shopkeepersRepository } from '@/mocks/repositories/shopkeepersRepository'
 import { financeRepository } from '@/mocks/repositories/financeRepository'
-import { Sale } from '@/types/sales'
-import { FinishedGoodsStockItem, InventoryMovement } from '@/types/inventory'
-import { Shopkeeper } from '@/types/shopkeepers'
-import { ExpenseRecord, PayrollRecord } from '@/types/finance'
-import { RawMaterial } from '@/types/rawMaterials'
+import type { Sale } from '@/types/sales'
+import type { FinishedGoodsStockItem, InventoryMovement } from '@/types/inventory'
+import type { Shopkeeper } from '@/types/shopkeepers'
+import type { ExpenseRecord, PayrollRecord } from '@/types/finance'
+import type { RawMaterial } from '@/types/rawMaterials'
 import {
-  calculatePnLMetrics,
-  calculateRawMaterialConsumptionCost,
-  calculateRawMaterialInventoryValuation,
+  calculatePnLMetrics, calculateRawMaterialConsumptionCost, calculateRawMaterialInventoryValuation
 } from '@/lib/calculations/financialCalculations'
 import { exportToCsv } from '@/lib/utils/csvExport'
 import { toast } from 'sonner'
@@ -67,13 +60,7 @@ export function ReportsPage() {
     },
     {
       initialData: {
-        sales: [],
-        stock: [],
-        materials: [],
-        movements: [],
-        shopkeepers: [],
-        expenses: [],
-        payroll: [],
+        sales: [], stock: [], materials: [], movements: [], shopkeepers: [], expenses: [], payroll: []
       },
       invalidationScopes: [...QUERY_INVALIDATION_SCOPES.reports],
     }

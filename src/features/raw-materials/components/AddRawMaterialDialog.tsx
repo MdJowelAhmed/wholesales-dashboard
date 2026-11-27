@@ -15,15 +15,16 @@ import { Input } from '@/components/ui/input'
 import { rawMaterialsRepository } from '@/mocks/repositories/rawMaterialsRepository'
 import { MaterialUnit } from '@/types/rawMaterials'
 import { toast } from 'sonner'
+import { handleFormValidationError } from '@/lib/utils'
 
 const materialSchema = z.object({
   name: z.string().min(3, 'Material name is required'),
   code: z.string().min(2, 'Code is required'),
   category: z.string().min(2, 'Category is required'),
   baseUnit: z.enum(['kg', 'meter', 'yard', 'cone', 'piece', 'gram']),
-  availableQuantity: z.number().min(0, 'Quantity cannot be negative'),
-  reorderThreshold: z.number().min(0, 'Reorder threshold cannot be negative'),
-  averageCost: z.number().min(0, 'Cost cannot be negative'),
+  availableQuantity: z.coerce.number().min(0, 'Quantity cannot be negative'),
+  reorderThreshold: z.coerce.number().min(0, 'Reorder threshold cannot be negative'),
+  averageCost: z.coerce.number().min(0, 'Cost cannot be negative'),
   supplierName: z.string().min(2, 'Supplier name is required'),
 })
 
@@ -90,6 +91,10 @@ export function AddRawMaterialDialog({
     }
   }
 
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Add Raw Material')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
@@ -100,7 +105,7 @@ export function AddRawMaterialDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-3 py-2">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-foreground">
               Material Name *

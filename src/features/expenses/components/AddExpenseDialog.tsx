@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { financeRepository } from '@/mocks/repositories/financeRepository'
 import { toast } from 'sonner'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
-import { getTodayDateString } from '@/lib/utils'
+import { getTodayDateString, handleFormValidationError } from '@/lib/utils'
 
 const expenseSchema = z.object({
   date: z.string().min(1, 'Date is required'),
@@ -29,7 +29,7 @@ const expenseSchema = z.object({
     'food_entertainment',
     'other',
   ]),
-  amount: z.number().positive('Amount must be greater than zero'),
+  amount: z.coerce.number().positive('Amount must be greater than zero'),
   paymentMethod: z.enum(['cash', 'bank_transfer', 'cheque', 'bkash', 'nagad']),
   reference: z.string().optional(),
   notes: z.string().optional(),
@@ -92,6 +92,10 @@ export function AddExpenseDialog({
     }
   }
 
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Record Expense')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md bg-card text-card-foreground border-border">
@@ -102,7 +106,7 @@ export function AddExpenseDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4 py-2">
           <div className="space-y-1">
             <label className="text-xs font-medium text-foreground">Expense Title / Description *</label>
             <Input

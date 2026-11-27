@@ -3,18 +3,15 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { RotateCcw } from 'lucide-react'
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { shopkeepersRepository } from '@/mocks/repositories/shopkeepersRepository'
-import { Shopkeeper, ShopkeeperDelivery, ShopkeeperDeliveryItem } from '@/types/shopkeepers'
+import type { Shopkeeper, ShopkeeperDelivery, ShopkeeperDeliveryItem } from '@/types/shopkeepers'
 import { toast } from 'sonner'
 import { formatBDT, calculateReturnCredit } from '@/lib/calculations/financialCalculations'
+import { handleFormValidationError } from '@/lib/utils'
 import { returnSchema, type ReturnFormData } from './returnSchema'
 import { ReturnCreditSummaryCard } from './ReturnCreditSummaryCard'
 import { ReturnSourceSelectors } from './ReturnSourceSelectors'
@@ -155,6 +152,10 @@ export function ProcessUnifiedReturnDialog({
     }
   }
 
+  const onInvalid = (formErrors: Record<string, unknown>) => {
+    handleFormValidationError(formErrors, 'Cannot Process Return')
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg bg-card text-card-foreground border-border">
@@ -165,7 +166,7 @@ export function ProcessUnifiedReturnDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4 py-2">
           <ReturnSourceSelectors
             shopkeepers={shopkeepers}
             deliveries={deliveries}
