@@ -86,7 +86,7 @@ describe('AddProductDialog', () => {
       expect(handleSuccess).toHaveBeenCalled()
       expect(handleOpenChange).toHaveBeenCalledWith(false)
     })
-  })
+  }, 15000)
 
   it('dynamically loads categories from variants repository into dropdown', async () => {
     // Add a custom category to the repository

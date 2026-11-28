@@ -38,7 +38,7 @@ describe('EmployeeDetailsPage', () => {
     // Table headers & footer
     expect(screen.getByText(/^Date$/i)).toBeInTheDocument()
     expect(screen.getByText(/Good Pieces/i)).toBeInTheDocument()
-    expect(screen.getByText(/Total Earned/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Total Earned$/i)).toBeInTheDocument()
     expect(screen.getByText(/Period Total/i)).toBeInTheDocument()
   })
 
