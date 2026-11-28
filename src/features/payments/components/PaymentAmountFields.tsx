@@ -39,11 +39,11 @@ export function PaymentAmountFields({ register, errors }: PaymentAmountFieldsPro
             {...register('paymentMethod')}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
           >
-            <option value="cash">Cash (নগদ)</option>
+            <option value="cash">Cash</option>
             <option value="bank_transfer">Bank Transfer</option>
             <option value="cheque">Cheque</option>
-            <option value="bkash">bKash (বিকাশ)</option>
-            <option value="nagad">Nagad (নগদ)</option>
+            <option value="bkash">bKash</option>
+            <option value="nagad">Nagad</option>
           </select>
         </div>
 

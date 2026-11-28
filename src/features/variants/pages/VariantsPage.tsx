@@ -37,7 +37,7 @@ export function VariantsPage(): React.JSX.Element {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Variants & Attributes (সাইজ, ক্যাটাগরি ও কালার)"
+        title="Variants & Attributes"
         description="Configure wholesale size series (16-20, 22-26, 28-32, 34-38), product categories, and fabric color shades."
       />
 
@@ -70,7 +70,7 @@ export function VariantsPage(): React.JSX.Element {
           className="text-xs"
         >
           <Tag className="mr-1.5 h-3.5 w-3.5" />
-          Categories (ক্যাটাগরি)
+          Categories
         </Button>
         <Button
           variant={activeTab === 'sizes' ? 'default' : 'outline'}
@@ -79,7 +79,7 @@ export function VariantsPage(): React.JSX.Element {
           className="text-xs"
         >
           <Layers className="mr-1.5 h-3.5 w-3.5" />
-          Sizes & Ranges (সাইজ ও রেঞ্জ)
+          Sizes & Ranges
         </Button>
         <Button
           variant={activeTab === 'colors' ? 'default' : 'outline'}
@@ -88,7 +88,7 @@ export function VariantsPage(): React.JSX.Element {
           className="text-xs"
         >
           <Palette className="mr-1.5 h-3.5 w-3.5" />
-          Colors & Shades (কালার ও শেড)
+          Colors & Shades
         </Button>
       </div>
 

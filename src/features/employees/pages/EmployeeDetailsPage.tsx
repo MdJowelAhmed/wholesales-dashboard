@@ -117,19 +117,19 @@ export function EmployeeDetailsPage(): React.JSX.Element {
       {/* Top Balance Summary Cards: Total Earned - Total Paid = Net Payable */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <SummaryCard
-          title="Total Earned Wages (মোট আয়)"
+          title="Total Earned Wages"
           value={formatBDT(employee.totalEarnedWages)}
           subtitle="Cumulative piece/dozen work earnings"
           icon={TrendingUp}
         />
         <SummaryCard
-          title="Total Payments (মোট নিয়েছে)"
+          title="Total Payments"
           value={formatBDT(employee.totalPaymentsMade)}
           subtitle="Disbursed salary & cash advances"
           icon={DollarSign}
         />
         <SummaryCard
-          title="Current Balance (অবশিষ্ট পাওনা)"
+          title="Current Balance"
           value={formatBDT(employee.currentPayableBalance)}
           subtitle={
             employee.currentPayableBalance >= 0
@@ -139,7 +139,7 @@ export function EmployeeDetailsPage(): React.JSX.Element {
           icon={Banknote}
         />
         <SummaryCard
-          title="Advances Due (বকেয়া অগ্রিম)"
+          title="Advances Due"
           value={formatBDT(employee.totalAdvancesOutstanding)}
           subtitle="Subject to salary deduction"
           icon={Award}
@@ -181,7 +181,7 @@ export function EmployeeDetailsPage(): React.JSX.Element {
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          Work History / কাজের বিবরণ ({workEntries.length})
+          Work History ({workEntries.length})
         </button>
         <button
           type="button"
@@ -192,7 +192,7 @@ export function EmployeeDetailsPage(): React.JSX.Element {
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          Payment History / পেমেন্টের হিসাব ({paymentHistory.length})
+          Payment History ({paymentHistory.length})
         </button>
       </div>
 

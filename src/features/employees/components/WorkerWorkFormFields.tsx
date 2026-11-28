@@ -25,12 +25,12 @@ export function WorkerWorkFormFields({
     <>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-xs font-medium text-foreground">Date / তারিখ</label>
+          <label className="text-xs font-medium text-foreground">Date</label>
           <Input type="date" {...register('date')} className="mt-1" />
           {errors.date && <p className="text-xs text-destructive mt-1">{errors.date.message}</p>}
         </div>
         <div>
-          <label className="text-xs font-medium text-foreground">Size / সাইজ (Dynamic)</label>
+          <label className="text-xs font-medium text-foreground">Size (Dynamic)</label>
           <select
             {...register('size')}
             className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-mono"
@@ -44,7 +44,7 @@ export function WorkerWorkFormFields({
       </div>
 
       <div>
-        <label className="text-xs font-medium text-foreground">Garment / পণ্যের নাম</label>
+        <label className="text-xs font-medium text-foreground">Garment / Product Name</label>
         <select
           value={selectedProductId}
           onChange={onProductSelect}
@@ -59,17 +59,17 @@ export function WorkerWorkFormFields({
 
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="text-xs font-medium text-foreground">Unit / একক</label>
+          <label className="text-xs font-medium text-foreground">Unit</label>
           <select
             {...register('unit')}
             className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="piece">Piece (পিস)</option>
-            <option value="dozen">Dozen (ডজন)</option>
+            <option value="piece">Piece</option>
+            <option value="dozen">Dozen</option>
           </select>
         </div>
         <div>
-          <label className="text-xs font-medium text-foreground">Quantity / পরিমাণ</label>
+          <label className="text-xs font-medium text-foreground">Quantity</label>
           <Input
             type="number"
             {...register('quantity', { valueAsNumber: true })}
@@ -78,7 +78,7 @@ export function WorkerWorkFormFields({
           {errors.quantity && <p className="text-xs text-destructive mt-1">{errors.quantity.message}</p>}
         </div>
         <div>
-          <label className="text-xs font-medium text-foreground">Rate / মজুরি দর (৳)</label>
+          <label className="text-xs font-medium text-foreground">Wage Rate (৳)</label>
           <Input
             type="number"
             step="0.5"

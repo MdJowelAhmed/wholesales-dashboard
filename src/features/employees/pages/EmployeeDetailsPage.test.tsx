@@ -27,37 +27,37 @@ describe('EmployeeDetailsPage', () => {
     expect(screen.getByText(/EMP-OPR-04/i)).toBeInTheDocument()
 
     // Top calculation KPIs
-    expect(screen.getByText(/Total Earned Wages \(মোট আয়\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Total Payments \(মোট নিয়েছে\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Current Balance \(অবশিষ্ট পাওনা\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Total Earned Wages$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Total Payments$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Current Balance$/i)).toBeInTheDocument()
 
     // Default Work History Tab
-    expect(screen.getByText(/Work History \/ কাজের বিবরণ/i)).toBeInTheDocument()
-    expect(screen.getByText(/Log Daily Work \/ কাজ যোগ করুন/i)).toBeInTheDocument()
+    expect(screen.getByText(/Work History/i)).toBeInTheDocument()
+    expect(screen.getByText(/Log Daily Work/i)).toBeInTheDocument()
 
     // Table headers & footer
-    expect(screen.getByText(/Date \/ তারিখ/i)).toBeInTheDocument()
-    expect(screen.getByText(/Good Pieces \/ পিস/i)).toBeInTheDocument()
-    expect(screen.getByText(/Total Earned \/ মোট মজুরি/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Date$/i)).toBeInTheDocument()
+    expect(screen.getByText(/Good Pieces/i)).toBeInTheDocument()
+    expect(screen.getByText(/Total Earned/i)).toBeInTheDocument()
     expect(screen.getByText(/Period Total/i)).toBeInTheDocument()
   })
 
   it('switches between Work History and Payment History tabs', async () => {
     renderComponent('emp-002')
 
-    expect(await screen.findByText(/Work History \/ কাজের বিবরণ/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Work History/i)).toBeInTheDocument()
 
     // Click on Payment History tab
-    const paymentTabButton = screen.getByText(/Payment History \/ পেমেন্টের হিসাব/i)
+    const paymentTabButton = screen.getByText(/Payment History/i)
     fireEvent.click(paymentTabButton)
 
     // Verification of Payment History view
-    expect(await screen.findByText(/Wage Settlement Balance Breakdown \/ হিসাব নিকাশ/i)).toBeInTheDocument()
-    expect(screen.getByText(/মোট আয়:/i)).toBeInTheDocument()
-    expect(screen.getByText(/মোট নিয়েছে:/i)).toBeInTheDocument()
-    expect(screen.getByText(/অবশিষ্ট পাওনা:/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Wage Settlement Balance Breakdown/i)).toBeInTheDocument()
+    expect(screen.getByText(/Total Earned:/i)).toBeInTheDocument()
+    expect(screen.getByText(/Total Taken:/i)).toBeInTheDocument()
+    expect(screen.getByText(/Remaining Balance:/i)).toBeInTheDocument()
     expect(screen.getByText(/Voucher \/ Description/i)).toBeInTheDocument()
-    expect(screen.getByText(/Amount Taken \/ গৃহীত টাকা/i)).toBeInTheDocument()
+    expect(screen.getByText(/Amount Taken/i)).toBeInTheDocument()
   })
 
   it('opens Log Daily Work, Issue Advance, and Disburse Payment dialogs on button clicks', async () => {
@@ -68,14 +68,14 @@ describe('EmployeeDetailsPage', () => {
     // Open Log Daily Work
     const logWorkBtn = screen.getByText(/Log Daily Work/i)
     fireEvent.click(logWorkBtn)
-    expect(await screen.findByText(/Log Daily Work \/ কাজের হিসাব/i)).toBeInTheDocument()
-    expect(screen.getByText(/This Entry Total \/ মোট আয়:/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Log Daily Work/i })).toBeInTheDocument()
+    expect(screen.getByText(/This Entry Total:/i)).toBeInTheDocument()
 
     // Close dialog
     fireEvent.click(screen.getByRole('button', { name: /Cancel/i }))
 
     // Switch to Payment History tab for advance and payment actions
-    const paymentTabButton = screen.getByText(/Payment History \/ পেমেন্টের হিসাব/i)
+    const paymentTabButton = screen.getByText(/Payment History/i)
     fireEvent.click(paymentTabButton)
 
     // Open Issue Advance

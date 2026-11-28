@@ -36,7 +36,7 @@ export interface NavSection {
 export const navSections: NavSection[] = [
   {
     title: 'Products & Sales',
-    subtitle: 'পণ্য ও বিক্রয়',
+    subtitle: 'Wholesale, Invoices & Orders',
     items: [
       { name: 'Overview', href: '/', icon: LayoutDashboard },
       { name: 'Products', href: '/products', icon: Shirt },
@@ -51,7 +51,7 @@ export const navSections: NavSection[] = [
   },
   {
     title: 'Workforce & Production',
-    subtitle: 'কারিগর ও উৎপাদন',
+    subtitle: 'Workers, Production & Payroll',
     items: [
       { name: 'Workers & Staff', href: '/employees', icon: Users },
       { name: 'Production Orders', href: '/production', icon: Factory },
@@ -60,7 +60,7 @@ export const navSections: NavSection[] = [
   },
   {
     title: 'Raw Materials & Sourcing',
-    subtitle: 'কাঁচামাল ও সাপ্লাই',
+    subtitle: 'Raw Materials & Supplies',
     items: [
       { name: 'Raw Materials', href: '/raw-materials', icon: Layers },
       { name: 'Suppliers', href: '/suppliers', icon: Truck },
@@ -69,7 +69,7 @@ export const navSections: NavSection[] = [
   },
   {
     title: 'Finance & Administration',
-    subtitle: 'হিসাব ও সেটিংস',
+    subtitle: 'Ledger, Reports & Settings',
     items: [
       { name: 'Payments & Ledger', href: '/payments', icon: CreditCard },
       { name: 'Executive Reports', href: '/reports', icon: BarChart3 },

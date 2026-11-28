@@ -118,7 +118,7 @@ export function WorkerWorkHistoryTab({
           </div>
 
           <Button size="sm" className="h-8 text-xs" onClick={onLogWork}>
-            <Scissors className="h-3.5 w-3.5 mr-1" /> Log Daily Work / কাজ যোগ করুন
+            <Scissors className="h-3.5 w-3.5 mr-1" /> Log Daily Work
           </Button>
         </CardContent>
       </Card>
@@ -136,12 +136,12 @@ export function WorkerWorkHistoryTab({
               <table className="w-full text-sm">
                 <thead className="bg-muted/30 border-b border-border text-xs text-muted-foreground uppercase">
                   <tr>
-                    <th className="py-2.5 px-3 text-left">Date / তারিখ</th>
-                    <th className="py-2.5 px-3 text-left">Garment / পণ্য</th>
-                    <th className="py-2.5 px-3 text-left">Size / সাইজ</th>
-                    <th className="py-2.5 px-3 text-right">Good Pieces / পিস</th>
-                    <th className="py-2.5 px-3 text-right">Rate / দর</th>
-                    <th className="py-2.5 px-3 text-right">Total Earned / মোট মজুরি</th>
+                    <th className="py-2.5 px-3 text-left">Date</th>
+                    <th className="py-2.5 px-3 text-left">Garment</th>
+                    <th className="py-2.5 px-3 text-left">Size</th>
+                    <th className="py-2.5 px-3 text-right">Good Pieces</th>
+                    <th className="py-2.5 px-3 text-right">Rate</th>
+                    <th className="py-2.5 px-3 text-right">Total Earned</th>
                     <th className="py-2.5 px-3 text-center">Status</th>
                   </tr>
                 </thead>

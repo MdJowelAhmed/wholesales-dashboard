@@ -172,7 +172,7 @@ export function LogWorkerWorkDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Scissors className="h-5 w-5 text-primary" />
-            Log Daily Work / কাজের হিসাব
+            Log Daily Work
           </DialogTitle>
         </DialogHeader>
 
@@ -194,7 +194,7 @@ export function LogWorkerWorkDialog({
           />
 
           <div>
-            <label className="text-xs font-medium text-foreground">Notes / মন্তব্য</label>
+            <label className="text-xs font-medium text-foreground">Notes</label>
             <Input placeholder="e.g. Overlock finishing batch" {...register('notes')} className="mt-1" />
           </div>
 

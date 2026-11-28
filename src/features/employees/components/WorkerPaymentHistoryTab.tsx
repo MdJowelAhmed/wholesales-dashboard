@@ -32,19 +32,19 @@ export function WorkerPaymentHistoryTab({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="text-xs font-semibold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                <CreditCard className="h-4 w-4" /> Wage Settlement Balance Breakdown / হিসাব নিকাশ
+                <CreditCard className="h-4 w-4" /> Wage Settlement Balance Breakdown
               </div>
               <div className="flex flex-wrap items-center gap-3 mt-1 text-xs">
                 <span className="font-semibold text-foreground">
-                  মোট আয়: <span className="text-primary font-mono">{formatBDT(totalEarnedWages)}</span>
+                  Total Earned: <span className="text-primary font-mono">{formatBDT(totalEarnedWages)}</span>
                 </span>
                 <span className="text-muted-foreground font-bold">−</span>
                 <span className="font-semibold text-foreground">
-                  মোট নিয়েছে: <span className="text-destructive font-mono">{formatBDT(totalPaymentsMade)}</span>
+                  Total Taken: <span className="text-destructive font-mono">{formatBDT(totalPaymentsMade)}</span>
                 </span>
                 <span className="text-muted-foreground font-bold">=</span>
                 <span className="font-bold text-foreground">
-                  অবশিষ্ট পাওনা:{' '}
+                  Remaining Balance:{' '}
                   <span
                     className={`font-mono text-sm px-2 py-0.5 rounded font-extrabold ${
                       currentPayableBalance >= 0
@@ -82,11 +82,11 @@ export function WorkerPaymentHistoryTab({
               <table className="w-full text-sm">
                 <thead className="bg-muted/30 border-b border-border text-xs text-muted-foreground uppercase">
                   <tr>
-                    <th className="py-2.5 px-3 text-left">Date / তারিখ</th>
-                    <th className="py-2.5 px-3 text-left">Type / ধরন</th>
+                    <th className="py-2.5 px-3 text-left">Date</th>
+                    <th className="py-2.5 px-3 text-left">Type</th>
                     <th className="py-2.5 px-3 text-left">Voucher / Description</th>
-                    <th className="py-2.5 px-3 text-right">Amount Taken / গৃহীত টাকা</th>
-                    <th className="py-2.5 px-3 text-right">Remaining Balance / অবশিষ্ট</th>
+                    <th className="py-2.5 px-3 text-right">Amount Taken</th>
+                    <th className="py-2.5 px-3 text-right">Remaining Balance</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

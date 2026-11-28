@@ -105,7 +105,7 @@ export function ProductAttributesTab(): React.JSX.Element {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Tag className="h-4 w-4 text-primary" />
-            Product Categories (পোশাকের ক্যাটাগরি)
+            Product Categories
           </CardTitle>
           <CardDescription className="text-xs">
             Manage garment categories tailored to your apparel wholesale & manufacturing line.
@@ -162,7 +162,7 @@ export function ProductAttributesTab(): React.JSX.Element {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Layers className="h-4 w-4 text-primary" />
-            Size Formats & Ranges (সাইজ ও সাইজ রেঞ্জ)
+            Size Formats & Ranges
           </CardTitle>
           <CardDescription className="text-xs">
             Configure default wholesale size ranges (e.g. 16-20, 22-26, 28-32, 34-38) or custom size series.

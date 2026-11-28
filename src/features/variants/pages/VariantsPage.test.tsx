@@ -14,7 +14,7 @@ describe('VariantsPage', () => {
     renderWithProviders(<VariantsPage />, { initialEntries: ['/variants'] })
 
     expect(
-      await screen.findByText('Variants & Attributes (সাইজ, ক্যাটাগরি ও কালার)')
+      await screen.findByText('Variants & Attributes')
     ).toBeInTheDocument()
 
     // Summary cards
@@ -23,9 +23,9 @@ describe('VariantsPage', () => {
     expect(screen.getByText('Fabric Color Palette')).toBeInTheDocument()
 
     // Tab buttons
-    expect(screen.getByRole('button', { name: /Categories \(ক্যাটাগরি\)/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Sizes & Ranges \(সাইজ ও রেঞ্জ\)/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Colors & Shades \(কালার ও শেড\)/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Categories$/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Sizes & Ranges$/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Colors & Shades$/i })).toBeInTheDocument()
 
     // Default categories displayed
     expect(screen.getByText("Kids' Wear")).toBeInTheDocument()
@@ -63,7 +63,7 @@ describe('VariantsPage', () => {
     const user = userEvent.setup()
     renderWithProviders(<VariantsPage />, { initialEntries: ['/variants'] })
 
-    const sizesTab = screen.getByRole('button', { name: /Sizes & Ranges \(সাইজ ও রেঞ্জ\)/i })
+    const sizesTab = screen.getByRole('button', { name: /^Sizes & Ranges$/i })
     await user.click(sizesTab)
 
     expect(await screen.findByText('16-20')).toBeInTheDocument()
@@ -88,7 +88,7 @@ describe('VariantsPage', () => {
     const user = userEvent.setup()
     renderWithProviders(<VariantsPage />, { initialEntries: ['/variants'] })
 
-    const colorsTab = screen.getByRole('button', { name: /Colors & Shades \(কালার ও শেড\)/i })
+    const colorsTab = screen.getByRole('button', { name: /^Colors & Shades$/i })
     await user.click(colorsTab)
 
     expect(await screen.findByText('Navy Blue')).toBeInTheDocument()
