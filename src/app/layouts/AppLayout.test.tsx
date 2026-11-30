@@ -79,7 +79,7 @@ describe('AppLayout', () => {
     const user = userEvent.setup()
     renderWithProviders(<AppLayout />, { initialEntries: ['/'] })
 
-    const shortcutsBtn = screen.getByRole('button', { name: /open keyboard shortcuts/i })
+    const shortcutsBtn = screen.getByText('Shortcuts')
     await user.click(shortcutsBtn)
 
     expect(

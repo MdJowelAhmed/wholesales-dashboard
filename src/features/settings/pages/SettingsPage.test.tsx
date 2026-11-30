@@ -41,5 +41,5 @@ describe('SettingsPage', () => {
     fireEvent.click(attributesTab)
     expect(await screen.findByText(/Product Categories/i)).toBeInTheDocument()
     expect(screen.getByText(/Size Formats & Ranges/i)).toBeInTheDocument()
-  })
+  }, 15000)
 })

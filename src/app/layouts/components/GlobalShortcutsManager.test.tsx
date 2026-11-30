@@ -51,7 +51,7 @@ describe('GlobalShortcutsManager', () => {
     fireEvent.keyDown(window, { key: 'd', altKey: true })
 
     expect(
-      await screen.findByText(/^Dispatch Wholesale Goods$/i)
+      await screen.findByText(/Dispatch Wholesale Delivery \(Challan\)/i)
     ).toBeInTheDocument()
 
     const cancelBtn = screen.getByRole('button', { name: /Cancel/i })

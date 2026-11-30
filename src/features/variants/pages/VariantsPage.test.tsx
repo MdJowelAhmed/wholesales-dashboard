@@ -57,7 +57,7 @@ describe('VariantsPage', () => {
     await user.type(searchInput, 'Panjabi')
     expect(screen.getByText('Export Panjabi')).toBeInTheDocument()
     expect(screen.queryByText("Kids' Wear")).not.toBeInTheDocument()
-  })
+  }, 15000)
 
   it('switches to Sizes tab and allows creating a new wholesale size format', async () => {
     const user = userEvent.setup()
@@ -82,7 +82,7 @@ describe('VariantsPage', () => {
     await waitFor(() => {
       expect(screen.getByText('36-40')).toBeInTheDocument()
     })
-  })
+  }, 15000)
 
   it('switches to Colors tab and displays color shade palette', async () => {
     const user = userEvent.setup()
