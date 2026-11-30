@@ -74,4 +74,16 @@ describe('AppLayout', () => {
     expect(screen.getByText('Notifications')).toBeInTheDocument()
     expect(screen.getByText('Low Stock Alert')).toBeInTheDocument()
   })
+
+  it('opens keyboard shortcuts guide when shortcuts button in header is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<AppLayout />, { initialEntries: ['/'] })
+
+    const shortcutsBtn = screen.getByRole('button', { name: /open keyboard shortcuts/i })
+    await user.click(shortcutsBtn)
+
+    expect(
+      await screen.findByText(/Fast keyboard workflow for high-volume wholesale operations/i)
+    ).toBeInTheDocument()
+  })
 })

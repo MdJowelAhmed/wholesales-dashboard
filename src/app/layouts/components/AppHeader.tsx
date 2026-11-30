@@ -8,6 +8,7 @@ import {
   Laptop,
   Building2,
   Search,
+  Keyboard,
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks'
 import {
@@ -22,9 +23,10 @@ import { UserMenu } from './UserMenu'
 
 interface AppHeaderProps {
   onOpenSearch: () => void
+  onOpenShortcuts?: () => void
 }
 
-export function AppHeader({ onOpenSearch }: AppHeaderProps) {
+export function AppHeader({ onOpenSearch, onOpenShortcuts }: AppHeaderProps) {
   const dispatch = useAppDispatch()
   const { sidebarCollapsed, mobileMenuOpen, activeBusiness, availableBusinesses } =
     useAppSelector((state) => state.ui)
@@ -80,12 +82,12 @@ export function AppHeader({ onOpenSearch }: AppHeaderProps) {
           </Link>
         </div>
 
-        {/* Middle: Global Quick Search Button */}
-        <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
+        {/* Middle: Global Quick Search Button & Shortcuts */}
+        <div className="hidden md:flex items-center flex-1 max-w-md mx-4 gap-2">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="w-full flex items-center justify-between px-3 py-1.5 text-xs rounded-md border border-input bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+            className="flex-1 flex items-center justify-between px-3 py-1.5 text-xs rounded-md border border-input bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" />
@@ -95,6 +97,23 @@ export function AppHeader({ onOpenSearch }: AppHeaderProps) {
               <span>Ctrl</span>K
             </kbd>
           </button>
+
+          {onOpenShortcuts && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onOpenShortcuts}
+              className="hidden lg:flex items-center gap-1.5 h-8 text-xs text-muted-foreground hover:text-foreground font-medium flex-shrink-0"
+              title="Keyboard Shortcuts (?)"
+              aria-label="Open keyboard shortcuts"
+            >
+              <Keyboard className="h-3.5 w-3.5 text-primary" />
+              <span>Shortcuts</span>
+              <kbd className="pointer-events-none inline-flex h-4 select-none items-center rounded border border-border bg-muted px-1 font-mono text-[9px] font-medium text-muted-foreground">
+                ?
+              </kbd>
+            </Button>
+          )}
         </div>
 
         {/* Right: Business Switcher, Notifications, Theme, User */}
@@ -109,6 +128,20 @@ export function AppHeader({ onOpenSearch }: AppHeaderProps) {
           >
             <Search className="h-4 w-4" />
           </Button>
+
+          {/* Mobile Keyboard Shortcuts Button */}
+          {onOpenShortcuts && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              onClick={onOpenShortcuts}
+              aria-label="Open keyboard shortcuts (mobile)"
+              title="Keyboard Shortcuts"
+            >
+              <Keyboard className="h-4 w-4" />
+            </Button>
+          )}
 
           {/* Business Branch Switcher UI */}
           <div className="hidden sm:flex items-center gap-2 border border-border rounded-md px-2.5 py-1.5 bg-background text-xs">
