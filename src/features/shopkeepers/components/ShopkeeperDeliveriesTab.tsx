@@ -2,13 +2,21 @@ import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { ShopkeeperDelivery } from '@/types/shopkeepers'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildDeliveryChallanWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 interface ShopkeeperDeliveriesTabProps {
   deliveries: ShopkeeperDelivery[]
+  shopName?: string
+  marketName?: string
+  shopPhone?: string
 }
 
 export function ShopkeeperDeliveriesTab({
   deliveries,
+  shopName = 'Wholesale Shop',
+  marketName,
+  shopPhone,
 }: ShopkeeperDeliveriesTabProps): React.JSX.Element {
   if (deliveries.length === 0) {
     return (
@@ -36,15 +44,36 @@ export function ShopkeeperDeliveriesTab({
                 {deliv.transactionType === 'consignment' ? 'Consignment' : 'Credit Sale'}
               </span>
             </div>
-            <div className="text-right text-xs">
-              <span className="text-muted-foreground">Delivery Total: </span>
-              <span className="font-bold font-mono text-foreground text-sm">
-                {formatBDT(deliv.totalAmount)}
-              </span>
-              <span className="text-muted-foreground ml-3">Outstanding: </span>
-              <span className="font-bold font-mono text-primary text-sm">
-                {formatBDT(deliv.outstandingAmount)}
-              </span>
+            <div className="flex items-center gap-3 text-right text-xs flex-wrap">
+              <div>
+                <span className="text-muted-foreground">Delivery Total: </span>
+                <span className="font-bold font-mono text-foreground text-sm">
+                  {formatBDT(deliv.totalAmount)}
+                </span>
+                <span className="text-muted-foreground ml-3">Outstanding: </span>
+                <span className="font-bold font-mono text-primary text-sm">
+                  {formatBDT(deliv.outstandingAmount)}
+                </span>
+              </div>
+              <WhatsAppShareButton
+                phone={shopPhone}
+                message={buildDeliveryChallanWhatsAppMessage({
+                  deliveryNumber: deliv.deliveryNumber,
+                  date: deliv.date,
+                  shopName,
+                  marketName,
+                  transactionType: deliv.transactionType,
+                  items: deliv.items,
+                  totalPieces: deliv.totalPieces,
+                  totalAmount: deliv.totalAmount,
+                  paidAmount: deliv.paidAmount,
+                  outstandingAmount: deliv.outstandingAmount,
+                })}
+                recipientName={shopName}
+                dialogTitle={`Share Challan ${deliv.deliveryNumber}`}
+                label="Share Challan"
+                className="h-7 px-2 text-[11px]"
+              />
             </div>
           </div>
           <CardContent className="p-0">

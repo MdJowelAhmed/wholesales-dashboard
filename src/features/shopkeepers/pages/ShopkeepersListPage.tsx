@@ -14,6 +14,8 @@ import { AddShopkeeperDialog } from '../components/AddShopkeeperDialog'
 import { RecordDeliveryDialog } from '../components/RecordDeliveryDialog'
 import { RecordShopkeeperPaymentDialog } from '../components/RecordShopkeeperPaymentDialog'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildDueReminderWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 export function ShopkeepersListPage(): React.JSX.Element {
   const { data: shopkeepers = [], loading, refetch } = useRepositoryQuery(
@@ -136,6 +138,22 @@ export function ShopkeepersListPage(): React.JSX.Element {
           >
             <DollarSign className="h-3.5 w-3.5 mr-1" /> Payment
           </Button>
+          <WhatsAppShareButton
+            phone={row.phone}
+            message={buildDueReminderWhatsAppMessage({
+              partyName: row.shopName,
+              marketName: row.marketName,
+              totalBilled: row.totalDeliveredValue,
+              totalPaid: row.totalPaymentsReceived,
+              outstandingBalance: row.outstandingBalance,
+              consignmentPiecesHeld: row.consignmentPiecesHeld,
+            })}
+            recipientName={row.shopName}
+            dialogTitle={`WhatsApp Due Reminder: ${row.shopName}`}
+            label=""
+            variant="ghost"
+            className="h-8 w-8 p-0"
+          />
         </div>
       ),
     },

@@ -5,10 +5,8 @@ import {
   Truck,
   DollarSign,
   RotateCcw,
-  Package,
 } from 'lucide-react'
 import { PageHeader } from '@/components/shared/PageHeader/PageHeader'
-import { SummaryCard } from '@/components/shared/SummaryCard/SummaryCard'
 import { PrintButton } from '@/components/shared/PrintButton/PrintButton'
 import { EmptyState, TableSkeleton, CardGridSkeleton } from '@/components/shared/StateFeedbacks'
 import { Button } from '@/components/ui/button'
@@ -29,7 +27,9 @@ import { ShopkeeperDeliveriesTab } from '../components/ShopkeeperDeliveriesTab'
 import { ShopkeeperPaymentsTab } from '../components/ShopkeeperPaymentsTab'
 import { ShopkeeperReturnsTab } from '../components/ShopkeeperReturnsTab'
 import { ShopkeeperProfileHeader } from '../components/ShopkeeperProfileHeader'
-import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { ShopkeeperSummaryCards } from '../components/ShopkeeperSummaryCards'
+import { buildDueReminderWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 export function ShopkeeperDetailsPage(): React.JSX.Element {
   const { id } = useParams<{ id: string }>()
@@ -121,6 +121,21 @@ export function ShopkeeperDetailsPage(): React.JSX.Element {
         description={`Wholesale partner in ${shopkeeper.marketName}. Ledger balance and transactional history.`}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
+            <WhatsAppShareButton
+              phone={shopkeeper.phone}
+              message={buildDueReminderWhatsAppMessage({
+                partyName: shopkeeper.shopName,
+                marketName: shopkeeper.marketName,
+                totalBilled: shopkeeper.totalDeliveredValue,
+                totalPaid: shopkeeper.totalPaymentsReceived,
+                outstandingBalance: shopkeeper.outstandingBalance,
+                consignmentPiecesHeld: shopkeeper.consignmentPiecesHeld,
+              })}
+              recipientName={shopkeeper.shopName}
+              dialogTitle={`Send Due Reminder to ${shopkeeper.shopName}`}
+              label={shopkeeper.outstandingBalance > 0 ? 'Remind Due' : 'Share Balance'}
+              className="text-xs"
+            />
             <Button
               size="sm"
               variant="outline"
@@ -152,38 +167,7 @@ export function ShopkeeperDetailsPage(): React.JSX.Element {
       />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <SummaryCard
-          title="Outstanding Balance"
-          value={formatBDT(shopkeeper.outstandingBalance)}
-          subtitle="Net receivable balance"
-          icon={DollarSign}
-        />
-        <SummaryCard
-          title="Total Dispatched"
-          value={formatBDT(shopkeeper.totalDeliveredValue)}
-          subtitle="Gross delivery value"
-          icon={Truck}
-        />
-        <SummaryCard
-          title="Payments Received"
-          value={formatBDT(shopkeeper.totalPaymentsReceived)}
-          subtitle="Cash & bank settlements"
-          icon={DollarSign}
-        />
-        <SummaryCard
-          title="Return Adjustments"
-          value={formatBDT(shopkeeper.totalReturnAdjustments)}
-          subtitle="Credit given for returns"
-          icon={RotateCcw}
-        />
-        <SummaryCard
-          title="Consignment Stock"
-          value={`${shopkeeper.consignmentPiecesHeld} pcs`}
-          subtitle="Held pieces awaiting sale"
-          icon={Package}
-        />
-      </div>
+      <ShopkeeperSummaryCards shopkeeper={shopkeeper} />
 
       {/* Profile Info */}
       <ShopkeeperProfileHeader shopkeeper={shopkeeper} />
@@ -213,7 +197,14 @@ export function ShopkeeperDetailsPage(): React.JSX.Element {
 
       {/* Tab Panels */}
       {activeTab === 'ledger' && <ShopkeeperLedgerTab ledger={ledger} />}
-      {activeTab === 'deliveries' && <ShopkeeperDeliveriesTab deliveries={deliveries} />}
+      {activeTab === 'deliveries' && (
+        <ShopkeeperDeliveriesTab
+          deliveries={deliveries}
+          shopName={shopkeeper.shopName}
+          marketName={shopkeeper.marketName}
+          shopPhone={shopkeeper.phone}
+        />
+      )}
       {activeTab === 'payments' && <ShopkeeperPaymentsTab payments={payments} />}
       {activeTab === 'returns' && <ShopkeeperReturnsTab returns={returns} />}
 

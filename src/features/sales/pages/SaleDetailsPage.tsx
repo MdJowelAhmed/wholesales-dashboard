@@ -16,6 +16,8 @@ import { salesRepository } from '@/mocks/repositories/salesRepository'
 import { useRepositoryQuery, QUERY_INVALIDATION_SCOPES } from '@/lib/hooks'
 import { Sale } from '@/types/sales'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildSaleInvoiceWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 import { SaleInvoiceItemsList } from '../components/SaleInvoiceItemsList'
 
 export function SaleDetailsPage() {
@@ -68,6 +70,13 @@ export function SaleDetailsPage() {
           </Button>
         </Link>
         <div className="flex items-center gap-2">
+          <WhatsAppShareButton
+            phone={sale.customerPhone}
+            message={buildSaleInvoiceWhatsAppMessage(sale)}
+            recipientName={sale.customerName}
+            dialogTitle={`Share Invoice ${sale.invoiceNumber}`}
+            label="Send on WhatsApp"
+          />
           <Button
             variant="outline"
             size="sm"

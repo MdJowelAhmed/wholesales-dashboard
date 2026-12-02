@@ -13,6 +13,8 @@ import { useRepositoryQuery, QUERY_INVALIDATION_SCOPES } from '@/lib/hooks'
 import { Customer, CustomerLedgerEntry } from '@/types/sales'
 import { RecordCustomerPaymentDialog } from '../components/RecordCustomerPaymentDialog'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildDueReminderWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 export function CustomerDetailsPage(): React.JSX.Element {
   const { id } = useParams<{ id: string }>()
@@ -84,6 +86,19 @@ export function CustomerDetailsPage(): React.JSX.Element {
         description={`Phone: ${customer.phone} • ${customer.address || 'Direct Showroom Buyer'}`}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
+            <WhatsAppShareButton
+              phone={customer.phone}
+              message={buildDueReminderWhatsAppMessage({
+                partyName: customer.name,
+                partyTypeLabel: 'Valued Customer',
+                totalBilled: customer.totalPurchases,
+                totalPaid: customer.totalPayments,
+                outstandingBalance: customer.outstandingBalance,
+              })}
+              recipientName={customer.name}
+              dialogTitle={`Send Account Summary to ${customer.name}`}
+              label={customer.outstandingBalance > 0 ? 'Remind Due' : 'Share Balance'}
+            />
             <PrintButton label="Print Statement" />
             <Button size="sm" onClick={() => setPaymentOpen(true)}>
               <DollarSign className="h-4 w-4 mr-1.5" /> Receive Payment

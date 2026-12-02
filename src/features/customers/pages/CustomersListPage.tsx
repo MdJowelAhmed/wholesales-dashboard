@@ -13,6 +13,8 @@ import { Customer } from '@/types/sales'
 import { AddCustomerDialog } from '../components/AddCustomerDialog'
 import { RecordCustomerPaymentDialog } from '../components/RecordCustomerPaymentDialog'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildDueReminderWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 export function CustomersListPage(): React.JSX.Element {
   const { data: customers = [], loading, refetch } = useRepositoryQuery(
@@ -119,6 +121,21 @@ export function CustomersListPage(): React.JSX.Element {
               Receive Pay
             </Button>
           )}
+          <WhatsAppShareButton
+            phone={row.phone}
+            message={buildDueReminderWhatsAppMessage({
+              partyName: row.name,
+              partyTypeLabel: 'Valued Customer',
+              totalBilled: row.totalPurchases,
+              totalPaid: row.totalPayments,
+              outstandingBalance: row.outstandingBalance,
+            })}
+            recipientName={row.name}
+            dialogTitle={`WhatsApp Reminder: ${row.name}`}
+            label=""
+            variant="ghost"
+            className="h-8 w-8 p-0"
+          />
           <Button
             size="sm"
             variant="ghost"

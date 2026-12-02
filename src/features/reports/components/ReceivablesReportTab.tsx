@@ -4,6 +4,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Shopkeeper } from '@/types/shopkeepers'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildDueReminderWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 interface ReceivablesReportTabProps {
   shopkeepers: Shopkeeper[]
@@ -48,6 +50,7 @@ export function ReceivablesReportTab({
                 <th className="px-4 py-3 text-right">Return Credits</th>
                 <th className="px-4 py-3 text-right">Consignment Held</th>
                 <th className="px-4 py-3 text-right">Outstanding Due</th>
+                <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -76,6 +79,23 @@ export function ReceivablesReportTab({
                     <span className="text-rose-600 dark:text-rose-400">
                       {formatBDT(sk.outstandingBalance)}
                     </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <WhatsAppShareButton
+                      phone={sk.phone}
+                      message={buildDueReminderWhatsAppMessage({
+                        partyName: sk.shopName,
+                        marketName: sk.marketName,
+                        totalBilled: sk.totalDeliveredValue,
+                        totalPaid: sk.totalPaymentsReceived,
+                        outstandingBalance: sk.outstandingBalance,
+                        consignmentPiecesHeld: sk.consignmentPiecesHeld,
+                      })}
+                      recipientName={sk.shopName}
+                      dialogTitle={`WhatsApp Due Reminder: ${sk.shopName}`}
+                      label="Remind"
+                      className="h-7 px-2 text-xs"
+                    />
                   </td>
                 </tr>
               ))}

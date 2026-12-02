@@ -71,11 +71,23 @@ export class ShopkeeperReadRepository {
   }
 
   public async listAllDeliveries(): Promise<
-    Array<ShopkeeperDelivery & { shopkeeperId: string; shopkeeperName: string; marketName: string }>
+    Array<
+      ShopkeeperDelivery & {
+        shopkeeperId: string
+        shopkeeperName: string
+        marketName: string
+        shopkeeperPhone?: string
+      }
+    >
   > {
     const db = mockStorage.getDatabase()
     const all: Array<
-      ShopkeeperDelivery & { shopkeeperId: string; shopkeeperName: string; marketName: string }
+      ShopkeeperDelivery & {
+        shopkeeperId: string
+        shopkeeperName: string
+        marketName: string
+        shopkeeperPhone?: string
+      }
     > = []
 
     for (const sk of db.shopkeepers) {
@@ -86,6 +98,7 @@ export class ShopkeeperReadRepository {
           shopkeeperId: sk.id,
           shopkeeperName: sk.shopName,
           marketName: sk.marketName,
+          shopkeeperPhone: sk.phone,
         })
       }
     }

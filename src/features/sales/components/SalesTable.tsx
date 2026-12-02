@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Sale } from '@/types/sales'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildSaleInvoiceWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 interface SalesTableProps {
   loading: boolean
@@ -129,12 +131,23 @@ export function SalesTable({ loading, filteredSales }: SalesTableProps): React.J
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link to={`/sales/${sale.id}`}>
-                        <Button variant="ghost" size="sm" className="h-8 px-2 text-xs">
-                          <Eye className="h-3.5 w-3.5 mr-1" />
-                          View
-                        </Button>
-                      </Link>
+                      <div className="flex items-center justify-end gap-1">
+                        <WhatsAppShareButton
+                          phone={sale.customerPhone}
+                          message={buildSaleInvoiceWhatsAppMessage(sale)}
+                          recipientName={sale.customerName}
+                          dialogTitle={`Share Invoice ${sale.invoiceNumber}`}
+                          label=""
+                          variant="ghost"
+                          className="h-8 w-8 p-0"
+                        />
+                        <Link to={`/sales/${sale.id}`}>
+                          <Button variant="ghost" size="sm" className="h-8 px-2 text-xs">
+                            <Eye className="h-3.5 w-3.5 mr-1" />
+                            View
+                          </Button>
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 )

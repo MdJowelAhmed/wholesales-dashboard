@@ -10,11 +10,14 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ShopkeeperDelivery } from '@/types/shopkeepers'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildDeliveryChallanWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 
 export type DeliveryWithShopkeeper = ShopkeeperDelivery & {
   shopkeeperId: string
   shopkeeperName: string
   marketName: string
+  shopkeeperPhone?: string
 }
 
 interface ChallanPreviewDialogProps {
@@ -120,6 +123,24 @@ export function ChallanPreviewDialog({
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
+          <WhatsAppShareButton
+            phone={challan.shopkeeperPhone}
+            message={buildDeliveryChallanWhatsAppMessage({
+              deliveryNumber: challan.deliveryNumber,
+              date: challan.date,
+              shopName: challan.shopkeeperName,
+              marketName: challan.marketName,
+              transactionType: challan.transactionType,
+              items: challan.items,
+              totalPieces: challan.totalPieces,
+              totalAmount: challan.totalAmount,
+              paidAmount: challan.paidAmount,
+              outstandingAmount: challan.outstandingAmount,
+            })}
+            recipientName={challan.shopkeeperName}
+            dialogTitle={`Share Challan ${challan.deliveryNumber}`}
+            label="Send on WhatsApp"
+          />
           <Button variant="outline" size="sm" onClick={() => window.print()}>
             <Printer className="mr-1.5 h-3.5 w-3.5" />
             Print Challan

@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { formatBDT } from '@/lib/calculations/financialCalculations'
+import { buildDeliveryChallanWhatsAppMessage } from '@/lib/utils/whatsappShare'
+import { WhatsAppShareButton } from '@/components/shared/WhatsAppShareButton/WhatsAppShareButton'
 import { DeliveryWithShopkeeper } from './ChallanPreviewDialog'
 
 interface DeliveriesTableProps {
@@ -94,15 +96,37 @@ export function DeliveriesTable({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 px-2 text-xs"
-                      onClick={() => onViewChallan(delivery)}
-                    >
-                      <Eye className="h-3.5 w-3.5 mr-1" />
-                      Challan Slip
-                    </Button>
+                    <div className="flex items-center justify-end gap-1">
+                      <WhatsAppShareButton
+                        phone={delivery.shopkeeperPhone}
+                        message={buildDeliveryChallanWhatsAppMessage({
+                          deliveryNumber: delivery.deliveryNumber,
+                          date: delivery.date,
+                          shopName: delivery.shopkeeperName,
+                          marketName: delivery.marketName,
+                          transactionType: delivery.transactionType,
+                          items: delivery.items,
+                          totalPieces: delivery.totalPieces,
+                          totalAmount: delivery.totalAmount,
+                          paidAmount: delivery.paidAmount,
+                          outstandingAmount: delivery.outstandingAmount,
+                        })}
+                        recipientName={delivery.shopkeeperName}
+                        dialogTitle={`Share Challan ${delivery.deliveryNumber}`}
+                        label=""
+                        variant="ghost"
+                        className="h-8 w-8 p-0"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-2 text-xs"
+                        onClick={() => onViewChallan(delivery)}
+                      >
+                        <Eye className="h-3.5 w-3.5 mr-1" />
+                        Challan Slip
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))
